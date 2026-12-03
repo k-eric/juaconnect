@@ -411,9 +411,9 @@ export default function HubDetailsPage() {
             type="datetime-local"
             value={startTime}
             onChange={(event) => setStartTime(event.target.value)}
-            min={new Date(Date.now() + 60000)
-              .toISOString()
-              .slice(0, 16)}
+            min={new Date(Date.now() - new Date().getTimezoneOffset() * 60000 + 60000)
+  .toISOString()
+  .slice(0, 16)}
             required
           />
         </div>
