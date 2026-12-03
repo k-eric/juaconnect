@@ -18,7 +18,10 @@ export class HubsService {
       select: { id: true, role: true },
     });
 
-    if (!operator || operator.role !== 'OPERATOR') {
+    if (
+  !operator ||
+  !['OPERATOR', 'ADMIN'].includes(operator.role)
+) {
       throw new ForbiddenException(
         'Only registered operators can create hubs',
       );
