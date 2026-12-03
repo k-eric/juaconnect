@@ -49,6 +49,7 @@ function formatPrice(value: string | number) {
   })
 }
 
+
 export default function HubDetailsPage() {
   const { id } = useParams<{ id: string }>()
   const [hub, setHub] = useState<Hub | null>(null)
@@ -62,7 +63,7 @@ export default function HubDetailsPage() {
   const [endTime, setEndTime] = useState('')
   const [bookingSubmitting, setBookingSubmitting] = useState(false)
   const [bookingError, setBookingError] = useState('')
-  const [bookingSuccess, setBookingSuccess] = useState('')
+  const [bookingSuccess, setBookingSuccess] = useState('') 
 
   useEffect(() => {
     let active = true

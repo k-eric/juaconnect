@@ -150,19 +150,80 @@ function HomePage() {
         </div>
       </section>
 
-      <section className="intro-section" id="how-it-works">
-        <div>
-          <span className="eyebrow">A BETTER WAY TO ACCESS ENERGY</span>
-          <h2>Reliable power should be within everyone's reach.</h2>
-        </div>
-        <p>
-          JuaConnect brings energy users and shared solar hubs together.
-          Discover available equipment, compare tariffs and reserve the
-          power resources that help you get things done.
-        </p>
-      </section>
+      
 
-      <footer className="footer" id="about">
+<section className="about-section" id="about">
+  <div className="about-content">
+    <span className="eyebrow">ABOUT JUACONNECT</span>
+    <h2>Bringing reliable clean energy closer to everyone.</h2>
+    <p>
+      Access to reliable electricity should not limit what people
+      can achieve. Yet many small businesses, students and artisans
+      face challenges accessing affordable, dependable power.
+    </p>
+    <p>
+      JuaConnect connects people to shared solar energy hubs where
+      they can discover equipment, compare tariffs, reserve services
+      and access portable battery solutions.
+    </p>
+    <a href="/explore" className="primary-button">
+      Explore Energy Hubs <span>→</span>
+    </a>
+  </div>
+
+  <div className="about-highlight">
+    <span className="about-highlight-label">OUR PURPOSE</span>
+    <h3>Making clean energy more accessible, practical and affordable.</h3>
+    <div className="about-highlight-line"></div>
+    <span className="about-highlight-footer">CLEAN ENERGY. GREATER POSSIBILITIES.</span>
+  </div>
+</section>
+
+<section className="how-it-works-section" id="how-it-works">
+  <div className="how-heading">
+    <span className="eyebrow">SIMPLE. ACCESSIBLE. RELIABLE.</span>
+    <h2>Clean energy access, made simple.</h2>
+    <p>
+      From finding a nearby hub to powering your next project,
+      JuaConnect makes accessing shared solar energy straightforward.
+    </p>
+  </div>
+
+  <div className="steps-grid">
+    <div className="step-card">
+      <span className="step-number">01</span>
+      <h3>Discover a hub</h3>
+      <p>Find energy hubs in your area and explore the services available.</p>
+    </div>
+
+    <div className="step-card">
+      <span className="step-number">02</span>
+      <h3>Compare your options</h3>
+      <p>Review equipment, available capacity and tariffs before choosing.</p>
+    </div>
+
+    <div className="step-card">
+      <span className="step-number">03</span>
+      <h3>Calculate your cost</h3>
+      <p>Estimate your expected energy costs using the tariff calculator.</p>
+    </div>
+
+    <div className="step-card">
+      <span className="step-number">04</span>
+      <h3>Book a time slot</h3>
+      <p>Select an available equipment bay and reserve your session.</p>
+    </div>
+
+    <div className="step-card">
+      <span className="step-number">05</span>
+      <h3>Access clean energy</h3>
+      <p>Visit your hub and access your reserved service or request a battery loan.</p>
+    </div>
+  </div>
+</section>
+
+
+      <footer className="footer">
         <a href="/" className="brand footer-brand">
           <span className="brand-mark">J</span>
           <span>JuaConnect</span>
