@@ -1,0 +1,32 @@
+# Dependencies
+node_modules/
+**/node_modules/
+
+# Build outputs
+dist/
+**/dist/
+.next/
+**/.next/
+out/
+
+# Environment variables and secrets
+.env
+.env.*
+!.env.example
+
+# Logs
+*.log
+npm-debug.log*
+
+# Coverage and test outputs
+coverage/
+**/coverage/
+
+# Generated Prisma client
+api/src/generated/prisma/
+
+# OS and editor files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

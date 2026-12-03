@@ -1,0 +1,177 @@
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum UserRole {
+  CUSTOMER
+  OPERATOR
+  ADMIN
+}
+
+enum EquipmentStatus {
+  AVAILABLE
+  UNAVAILABLE
+  MAINTENANCE
+}
+
+enum BookingStatus {
+  PENDING
+  CONFIRMED
+  ACTIVE
+  COMPLETED
+  CANCELLED
+  REJECTED
+}
+
+enum LoanStatus {
+  REQUESTED
+  APPROVED
+  ACTIVE
+  RETURNED
+  REJECTED
+}
+
+model User {
+  id           String        @id @default(uuid())
+  fullName     String
+  email        String        @unique
+  passwordHash String
+  phone        String?
+  role         UserRole      @default(CUSTOMER)
+
+  bookings     Booking[]
+  batteryLoans BatteryLoan[]
+  savedHubs    SavedHub[]
+  operatedHubs Hub[]         @relation("HubOperator")
+
+  createdAt    DateTime      @default(now())
+  updatedAt    DateTime      @updatedAt
+}
+model Hub {
+  id           String        @id @default(uuid())
+  name         String
+  description  String?
+  address      String
+  county       String
+  latitude     Float?
+  longitude    Float?
+  isActive     Boolean       @default(true)
+  operatorId   String
+
+  operator     User          @relation("HubOperator", fields: [operatorId], references: [id], onDelete: Restrict)
+  equipment    Equipment[]
+  tariffs      Tariff[]
+  savedBy      SavedHub[]
+  batteryLoans BatteryLoan[]
+
+  createdAt    DateTime      @default(now())
+  updatedAt    DateTime      @updatedAt
+
+  @@index([operatorId])
+}
+
+model Equipment {
+  id          String          @id @default(uuid())
+  hubId       String
+  name        String
+  description String?
+  category    String
+  powerWatts  Int
+  capacityWh  Int?
+  quantity    Int             @default(1)
+  status      EquipmentStatus @default(AVAILABLE)
+  hub         Hub             @relation(fields: [hubId], references: [id], onDelete: Cascade)
+  bays        EquipmentBay[]
+  createdAt   DateTime        @default(now())
+  updatedAt   DateTime        @updatedAt
+}
+
+model EquipmentBay {
+  id                  String      @id @default(uuid())
+  equipmentId         String
+  bayNumber           Int
+  availableCapacityWh Int         @default(0)
+  equipment           Equipment   @relation(fields: [equipmentId], references: [id], onDelete: Cascade)
+  bookings            Booking[]
+
+  @@unique([equipmentId, bayNumber])
+}
+
+model Booking {
+  id               String        @id @default(uuid())
+  userId           String
+  equipmentBayId   String
+  startTime        DateTime
+  endTime          DateTime
+  energyRequiredWh Int?
+  actualEndTime    DateTime?
+  estimatedCost    Decimal       @db.Decimal(10, 2)
+  finalCost         Decimal?      @db.Decimal(10, 2)
+  status            BookingStatus @default(PENDING)
+  user              User          @relation(fields: [userId], references: [id])
+  equipmentBay      EquipmentBay  @relation(fields: [equipmentBayId], references: [id])
+  createdAt         DateTime      @default(now())
+  updatedAt         DateTime      @updatedAt
+
+  @@index([equipmentBayId, startTime, endTime])
+  @@index([userId, status])
+}
+
+model Tariff {
+  id             String   @id @default(uuid())
+  hubId          String
+  name           String
+  pricePerKwh    Decimal  @db.Decimal(10, 2)
+  serviceFee     Decimal  @default(0) @db.Decimal(10, 2)
+  effectiveFrom  DateTime @default(now())
+  effectiveUntil DateTime?
+  isActive       Boolean  @default(true)
+  hub            Hub      @relation(fields: [hubId], references: [id], onDelete: Cascade)
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  @@index([hubId, isActive])
+}
+
+model BatteryLoan {
+  id           String     @id @default(uuid())
+  userId       String
+  hubId        String
+  batteryModel String
+  capacityWh   Int
+  dailyRate    Decimal    @db.Decimal(10, 2)
+  requestedAt  DateTime   @default(now())
+  approvedAt   DateTime?
+  activatedAt  DateTime?
+  dueAt        DateTime?
+  returnedAt   DateTime?
+  overdueFee   Decimal    @default(0) @db.Decimal(10, 2)
+  status       LoanStatus @default(REQUESTED)
+
+  user         User       @relation(fields: [userId], references: [id])
+  hub          Hub        @relation(fields: [hubId], references: [id], onDelete: Restrict)
+
+  createdAt    DateTime   @default(now())
+  updatedAt    DateTime   @updatedAt
+
+  @@index([userId, status])
+  @@index([status, dueAt])
+  @@index([hubId, status])
+}
+
+model SavedHub {
+  id        String   @id @default(uuid())
+  userId    String
+  hubId     String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  hub       Hub      @relation(fields: [hubId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+
+  @@unique([userId, hubId])
+}
