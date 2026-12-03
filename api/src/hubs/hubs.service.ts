@@ -36,28 +36,36 @@ export class HubsService {
     return this.prisma.hub.findMany({
       where: { isActive: true },
       include: {
-        equipment: true,
-        tariffs: { where: { isActive: true } },
-      },
+  equipment: {
+    include: {
+      bays: true,
+    },
+  },
+  tariffs: { where: { isActive: true } },
+},
       orderBy: { createdAt: 'desc' },
     });
   }
 
   async findOne(id: string) {
-    const hub = await this.prisma.hub.findFirst({
-      where: { id, isActive: true },
-      include: {
-        equipment: true,
-        tariffs: { where: { isActive: true } },
+  const hub = await this.prisma.hub.findFirst({
+    where: { id, isActive: true },
+    include: {
+      equipment: {
+        include: {
+          bays: true,
+        },
       },
-    });
+      tariffs: { where: { isActive: true } },
+    },
+  });
 
-    if (!hub) {
-      throw new NotFoundException('Hub not found');
-    }
-
-    return hub;
+  if (!hub) {
+    throw new NotFoundException('Hub not found');
   }
+
+  return hub;
+}
 
   async findMyHubs(userId: string) {
     return this.prisma.hub.findMany({

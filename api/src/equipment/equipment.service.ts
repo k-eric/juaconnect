@@ -58,9 +58,12 @@ return this.prisma.equipment.create({
     }
 
     return this.prisma.equipment.findMany({
-      where: { hubId },
-      orderBy: { createdAt: 'desc' },
-    });
+  where: { hubId },
+  include: {
+    bays: true,
+  },
+  orderBy: { createdAt: 'desc' },
+});
   }
 
   async findOne(equipmentId: string) {

@@ -36,6 +36,12 @@ export class BatteryLoansController {
   findMyLoans(@Req() req: AuthenticatedRequest) {
     return this.batteryLoansService.findMyLoans(req.user.id);
   }
+    @Get('operator-loans')
+  @UseGuards(RolesGuard)
+  @Roles('OPERATOR')
+  findOperatorLoans(@Req() req: AuthenticatedRequest) {
+    return this.batteryLoansService.findOperatorLoans(req.user.id);
+  }
   @Patch(':id/approve')
 @UseGuards(RolesGuard)
 @Roles('OPERATOR')

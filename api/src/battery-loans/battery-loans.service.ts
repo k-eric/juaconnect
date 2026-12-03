@@ -45,6 +45,35 @@ export class BatteryLoansService {
       orderBy: { createdAt: 'desc' },
     });
   }
+  async findOperatorLoans(operatorId: string) {
+  return this.prisma.batteryLoan.findMany({
+    where: {
+      hub: {
+        operatorId,
+      },
+    },
+    include: {
+      user: {
+        select: {
+          id: true,
+          fullName: true,
+          email: true,
+          phone: true,
+        },
+      },
+      hub: {
+        select: {
+          id: true,
+          name: true,
+          county: true,
+        },
+      },
+    },
+    orderBy: {
+      createdAt: 'desc',
+    },
+  });
+}
 async approveLoan(
   operatorId: string,
   loanId: string,
