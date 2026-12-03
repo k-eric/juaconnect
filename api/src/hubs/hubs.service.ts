@@ -71,36 +71,58 @@ export class HubsService {
 }
 
   async findMyHubs(userId: string) {
-    return this.prisma.hub.findMany({
-      where: { operatorId: userId },
-      include: {
-        equipment: true,
-        tariffs: true,
-      },
-      orderBy: { createdAt: 'desc' },
-    });
+  const user = await this.prisma.user.findUnique({
+    where: { id: userId },
+    select: { role: true },
+  });
+
+  if (!user) {
+    throw new ForbiddenException('User not found');
   }
+
+  return this.prisma.hub.findMany({
+    where: user.role === 'ADMIN' ? {} : { operatorId: userId },
+    include: {
+      equipment: {
+        include: {
+          bays: true,
+        },
+      },
+      tariffs: true,
+    },
+    orderBy: { createdAt: 'desc' },
+  });
+}
 
   async update(userId: string, hubId: string, dto: UpdateHubDto) {
-    const hub = await this.prisma.hub.findUnique({
-      where: { id: hubId },
-    });
+  const user = await this.prisma.user.findUnique({
+    where: { id: userId },
+    select: { role: true },
+  });
 
-    if (!hub) {
-      throw new NotFoundException('Hub not found');
-    }
-
-    if (hub.operatorId !== userId) {
-      throw new ForbiddenException(
-        'You can only update your own hubs',
-      );
-    }
-
-    return this.prisma.hub.update({
-      where: { id: hubId },
-      data: dto,
-    });
+  if (!user) {
+    throw new ForbiddenException('User not found');
   }
+
+  const hub = await this.prisma.hub.findUnique({
+    where: { id: hubId },
+  });
+
+  if (!hub) {
+    throw new NotFoundException('Hub not found');
+  }
+
+  if (user.role !== 'ADMIN' && hub.operatorId !== userId) {
+    throw new ForbiddenException(
+      'You can only update your own hubs',
+    );
+  }
+
+  return this.prisma.hub.update({
+    where: { id: hubId },
+    data: dto,
+  });
+}
 
   async setHubStatus(hubId: string, isActive: boolean) {
     const hub = await this.prisma.hub.findUnique({
