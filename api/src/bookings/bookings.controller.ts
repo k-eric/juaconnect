@@ -43,6 +43,13 @@ export class BookingsController {
   findMyBookings(@Req() req: AuthenticatedRequest) {
     return this.bookingsService.findMyBookings(req.user.id);
   }
+  @Patch(':id/cancel')
+cancelMyBooking(
+  @Req() req: AuthenticatedRequest,
+  @Param('id', ParseUUIDPipe) id: string,
+) {
+  return this.bookingsService.cancelMyBooking(req.user.id, id);
+}
     @Get('operator-bookings')
   findOperatorBookings(@Req() req: AuthenticatedRequest) {
     return this.bookingsService.findOperatorBookings(req.user.id);

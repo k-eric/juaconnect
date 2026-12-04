@@ -218,7 +218,143 @@ it('should create a booking and deduct the required energy capacity', async () =
   expect(tx.tariff.findFirst).not.toHaveBeenCalled();
 });
 
-  describe('updateStatus', () => {
+
+describe('cancelMyBooking', () => {
+    const booking = {
+      id: 'booking-id',
+      userId: 'customer-id',
+      equipmentBayId: 'bay-id',
+      energyRequiredWh: 1000,
+      status: 'PENDING',
+    };
+
+    it('should cancel a customer booking and restore energy capacity', async () => {
+      const tx = {
+        booking: {
+          findUnique: jest
+            .fn()
+            .mockResolvedValueOnce(booking)
+            .mockResolvedValueOnce({
+              ...booking,
+              status: 'CANCELLED',
+            }),
+          updateMany: jest.fn().mockResolvedValue({ count: 1 }),
+        },
+        equipmentBay: {
+          update: jest.fn().mockResolvedValue({}),
+        },
+      };
+
+      mockPrisma.$transaction.mockImplementation(async (callback) =>
+        callback(tx),
+      );
+
+      const result = await service.cancelMyBooking(
+        'customer-id',
+        'booking-id',
+      );
+
+      expect(result.status).toBe('CANCELLED');
+
+      expect(tx.booking.updateMany).toHaveBeenCalledWith({
+        where: {
+          id: 'booking-id',
+          userId: 'customer-id',
+          status: {
+            in: ['PENDING', 'CONFIRMED'],
+          },
+        },
+        data: {
+          status: 'CANCELLED',
+        },
+      });
+
+      expect(tx.equipmentBay.update).toHaveBeenCalledWith({
+        where: { id: 'bay-id' },
+        data: {
+          availableCapacityWh: {
+            increment: 1000,
+          },
+        },
+      });
+    });
+
+    it('should reject cancellation when the booking does not exist', async () => {
+      const tx = {
+        booking: {
+          findUnique: jest.fn().mockResolvedValue(null),
+        },
+      };
+
+      mockPrisma.$transaction.mockImplementation(async (callback) =>
+        callback(tx),
+      );
+
+      await expect(
+        service.cancelMyBooking('customer-id', 'booking-id'),
+      ).rejects.toThrow(NotFoundException);
+    });
+
+    it('should prevent customers from cancelling another customer booking', async () => {
+      const tx = {
+        booking: {
+          findUnique: jest.fn().mockResolvedValue({
+            ...booking,
+            userId: 'another-customer-id',
+          }),
+        },
+      };
+
+      mockPrisma.$transaction.mockImplementation(async (callback) =>
+        callback(tx),
+      );
+
+      await expect(
+        service.cancelMyBooking('customer-id', 'booking-id'),
+      ).rejects.toThrow(ForbiddenException);
+    });
+
+    it('should reject cancellation of completed or active bookings', async () => {
+      const tx = {
+        booking: {
+          findUnique: jest.fn().mockResolvedValue({
+            ...booking,
+            status: 'COMPLETED',
+          }),
+        },
+      };
+
+      mockPrisma.$transaction.mockImplementation(async (callback) =>
+        callback(tx),
+      );
+
+      await expect(
+        service.cancelMyBooking('customer-id', 'booking-id'),
+      ).rejects.toThrow(BadRequestException);
+    });
+
+    it('should prevent double cancellation and capacity restoration', async () => {
+      const tx = {
+        booking: {
+          findUnique: jest.fn().mockResolvedValue(booking),
+          updateMany: jest.fn().mockResolvedValue({ count: 0 }),
+        },
+        equipmentBay: {
+          update: jest.fn(),
+        },
+      };
+
+      mockPrisma.$transaction.mockImplementation(async (callback) =>
+        callback(tx),
+      );
+
+      await expect(
+        service.cancelMyBooking('customer-id', 'booking-id'),
+      ).rejects.toThrow(ConflictException);
+
+      expect(tx.equipmentBay.update).not.toHaveBeenCalled();
+    });
+  });describe('updateStatus', () => {
     it('should reject an update for a booking that does not exist', async () => {
       mockPrisma.$transaction.mockImplementation(async (callback) =>
         callback({

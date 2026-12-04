@@ -1,3 +1,4 @@
+
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { apiRequest } from '../lib/api'
@@ -66,6 +67,45 @@ export default function BookingsPage() {
   const [bookings, setBookings] = useState<Booking[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
+  const [cancellingId, setCancellingId] = useState<string | null>(null)
+  const [cancelError, setCancelError] = useState('')
+
+  async function cancelBooking(bookingId: string) {
+    const confirmed = window.confirm(
+      'Are you sure you want to cancel this booking? The reserved energy capacity will be released.',
+    )
+
+    if (!confirmed || !token) return
+
+    setCancellingId(bookingId)
+    setCancelError('')
+
+    try {
+      const updatedBooking = await apiRequest<Booking>(
+        `/bookings/${bookingId}/cancel`,
+        {
+          method: 'PATCH',
+          token,
+        },
+      )
+
+      setBookings((currentBookings) =>
+        currentBookings.map((booking) =>
+          booking.id === bookingId
+            ? { ...booking, status: updatedBooking.status }
+            : booking,
+        ),
+      )
+    } catch (err) {
+      setCancelError(
+        err instanceof Error
+          ? err.message
+          : 'Unable to cancel this booking.',
+      )
+    } finally {
+      setCancellingId(null)
+    }
+  }
 
   useEffect(() => {
     let active = true
@@ -175,6 +215,12 @@ export default function BookingsPage() {
           </div>
         )}
 
+        {cancelError && (
+          <div className="bookings-message bookings-error">
+            {cancelError}
+          </div>
+        )}
+
         {!loading && !error && bookings.length === 0 && (
           <div className="bookings-message">
             <h3>No bookings yet.</h3>
@@ -258,6 +304,22 @@ export default function BookingsPage() {
                       Requested {formatDate(booking.createdAt)}
                     </span>
                   </div>
+
+                  {(booking.status === 'PENDING' ||
+                    booking.status === 'CONFIRMED') && (
+                    <div className="booking-card-actions">
+                      <button
+                        type="button"
+                        className="booking-cancel-button"
+                        onClick={() => cancelBooking(booking.id)}
+                        disabled={cancellingId === booking.id}
+                      >
+                        {cancellingId === booking.id
+                          ? 'Cancelling...'
+                          : 'Cancel booking'}
+                      </button>
+                    </div>
+                  )}
                 </article>
               )
             })}

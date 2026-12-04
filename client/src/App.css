@@ -2439,6 +2439,34 @@
   gap: 20px;
   border-top: 1px solid var(--border);
 }
+.booking-card-actions {
+  margin-top: 18px;
+  display: flex;
+  justify-content: flex-end;
+}
+
+.booking-cancel-button {
+  padding: 9px 16px;
+  border: 1px solid #E5B8B8;
+  border-radius: 6px;
+  background: transparent;
+  color: #A33E3E;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.2s ease, border-color 0.2s ease;
+}
+
+.booking-cancel-button:hover:not(:disabled) {
+  background: #FBEAEA;
+  border-color: #A33E3E;
+}
+
+.booking-cancel-button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
 
 .booking-created {
   color: var(--muted);

@@ -207,7 +207,64 @@ async findMyBookings(userId: string) {
   }
 
   
-async updateStatus(
+
+async cancelMyBooking(userId: string, bookingId: string) {
+  return this.prisma.$transaction(async (tx) => {
+    const booking = await tx.booking.findUnique({
+      where: { id: bookingId },
+    });
+
+    if (!booking) {
+      throw new NotFoundException('Booking not found');
+    }
+
+    if (booking.userId !== userId) {
+      throw new ForbiddenException(
+        'You can only cancel your own bookings',
+      );
+    }
+
+    if (!['PENDING', 'CONFIRMED'].includes(booking.status)) {
+      throw new BadRequestException(
+        `You cannot cancel a booking with status ${booking.status}`,
+      );
+    }
+
+    const result = await tx.booking.updateMany({
+      where: {
+        id: bookingId,
+        userId,
+        status: {
+          in: ['PENDING', 'CONFIRMED'],
+        },
+      },
+      data: {
+        status: BookingStatus.CANCELLED,
+      },
+    });
+
+    if (result.count !== 1) {
+      throw new ConflictException(
+        'This booking has already been updated',
+      );
+    }
+
+    if (booking.energyRequiredWh !== null) {
+      await tx.equipmentBay.update({
+        where: { id: booking.equipmentBayId },
+        data: {
+          availableCapacityWh: {
+            increment: booking.energyRequiredWh,
+          },
+        },
+      });
+    }
+
+    return tx.booking.findUnique({
+      where: { id: bookingId },
+    });
+  });
+}  async updateStatus(
   operatorId: string,
   bookingId: string,
   dto: UpdateBookingStatusDto,
