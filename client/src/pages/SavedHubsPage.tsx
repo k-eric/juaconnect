@@ -164,11 +164,13 @@ export default function SavedHubsPage() {
         </Link>
 
         <nav className="explore-nav">
-          <Link to="/">Home</Link>
-          <Link to="/explore">Explore hubs</Link>
-          <Link to="/my-bookings">My bookings</Link>
-          <Link to="/saved-hubs">Saved hubs</Link>
-        </nav>
+  <Link to="/">Home</Link>
+  <Link to="/explore">Explore hubs</Link>
+  <Link to="/my-bookings">My bookings</Link>
+  <Link to="/saved-hubs">Saved hubs</Link>
+  <Link to="/calculator">Tariff Calculator</Link>
+  <Link to="/battery-loans">Battery Loans</Link>
+</nav>
       </header>
 
       <section className="explore-hero">
