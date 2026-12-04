@@ -1,3 +1,4 @@
+
 import {
   Controller,
   Post,
@@ -5,14 +6,18 @@ import {
   Body,
   Req,
   UseGuards,
+  Patch,
+  Param,
+  ParseUUIDPipe,
 } from '@nestjs/common';
 import type { Request } from 'express';
+
 import { JwtAuthGuard } from '../auth/jwt-auth/jwt-auth.guard';
-import { BatteryLoansService } from './battery-loans.service';
-import { CreateBatteryLoanDto } from './dto/create-battery-loan.dto';
-import { Patch, Param, ParseUUIDPipe } from '@nestjs/common';
 import { Roles } from '../auth/roles/roles.decorator';
 import { RolesGuard } from '../auth/roles/roles.guard';
+
+import { BatteryLoansService } from './battery-loans.service';
+import { CreateBatteryLoanDto } from './dto/create-battery-loan.dto';
 import { ApproveBatteryLoanDto } from './dto/approve-battery-loan.dto';
 
 interface AuthenticatedRequest extends Request {
@@ -24,6 +29,7 @@ interface AuthenticatedRequest extends Request {
 export class BatteryLoansController {
   constructor(private readonly batteryLoansService: BatteryLoansService) {}
 
+  // Customer routes — unchanged
   @Post()
   create(
     @Req() req: AuthenticatedRequest,
@@ -36,48 +42,53 @@ export class BatteryLoansController {
   findMyLoans(@Req() req: AuthenticatedRequest) {
     return this.batteryLoansService.findMyLoans(req.user.id);
   }
-    @Get('operator-loans')
+
+  // Operator and Admin routes
+  @Get('operator-loans')
   @UseGuards(RolesGuard)
-  @Roles('OPERATOR')
+  @Roles('ADMIN', 'OPERATOR')
   findOperatorLoans(@Req() req: AuthenticatedRequest) {
     return this.batteryLoansService.findOperatorLoans(req.user.id);
   }
-  @Patch(':id/approve')
-@UseGuards(RolesGuard)
-@Roles('OPERATOR')
-approveLoan(
-  @Req() req: AuthenticatedRequest,
-  @Param('id', ParseUUIDPipe) id: string,
-  @Body() dto: ApproveBatteryLoanDto,
-) {
-  return this.batteryLoansService.approveLoan(req.user.id, id, dto);
-}
 
-@Patch(':id/reject')
-@UseGuards(RolesGuard)
-@Roles('OPERATOR')
-rejectLoan(
-  @Req() req: AuthenticatedRequest,
-  @Param('id', ParseUUIDPipe) id: string,
-) {
-  return this.batteryLoansService.rejectLoan(req.user.id, id);
-}
-@Patch(':id/activate')
-@UseGuards(RolesGuard)
-@Roles('OPERATOR')
-activateLoan(
-  @Req() req: AuthenticatedRequest,
-  @Param('id', ParseUUIDPipe) id: string,
-) {
-  return this.batteryLoansService.activateLoan(req.user.id, id);
-}
-@Patch(':id/return')
-@UseGuards(RolesGuard)
-@Roles('OPERATOR')
-returnLoan(
-  @Req() req: AuthenticatedRequest,
-  @Param('id', ParseUUIDPipe) id: string,
-) {
-  return this.batteryLoansService.returnLoan(req.user.id, id);
-}
+  @Patch(':id/approve')
+  @UseGuards(RolesGuard)
+  @Roles('ADMIN', 'OPERATOR')
+  approveLoan(
+    @Req() req: AuthenticatedRequest,
+    @Param('id', ParseUUIDPipe) id: string,
+    @Body() dto: ApproveBatteryLoanDto,
+  ) {
+    return this.batteryLoansService.approveLoan(req.user.id, id, dto);
+  }
+
+  @Patch(':id/reject')
+  @UseGuards(RolesGuard)
+  @Roles('ADMIN', 'OPERATOR')
+  rejectLoan(
+    @Req() req: AuthenticatedRequest,
+    @Param('id', ParseUUIDPipe) id: string,
+  ) {
+    return this.batteryLoansService.rejectLoan(req.user.id, id);
+  }
+
+  @Patch(':id/activate')
+  @UseGuards(RolesGuard)
+  @Roles('ADMIN', 'OPERATOR')
+  activateLoan(
+    @Req() req: AuthenticatedRequest,
+    @Param('id', ParseUUIDPipe) id: string,
+  ) {
+    return this.batteryLoansService.activateLoan(req.user.id, id);
+  }
+
+  @Patch(':id/return')
+  @UseGuards(RolesGuard)
+  @Roles('ADMIN', 'OPERATOR')
+  returnLoan(
+    @Req() req: AuthenticatedRequest,
+    @Param('id', ParseUUIDPipe) id: string,
+  ) {
+    return this.batteryLoansService.returnLoan(req.user.id, id);
+  }
 }
