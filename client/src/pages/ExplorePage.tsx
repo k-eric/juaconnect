@@ -187,6 +187,15 @@ export default function ExplorePage() {
               <Link to="/my-bookings">My bookings</Link>
               <Link to="/saved-hubs">Saved hubs</Link>
               <Link to="/battery-loans">Battery Loans</Link>
+
+              {['ADMIN', 'OPERATOR'].includes(user.role) && (
+                <>
+                  <Link to="/operator">Operator Dashboard</Link>
+                  <Link to="/operator?tab=calendar">
+                    Weekly Capacity & Booking Calendar
+                  </Link>
+                </>
+              )}
             </>
           ) : (
             <Link to="/login">Sign in</Link>
