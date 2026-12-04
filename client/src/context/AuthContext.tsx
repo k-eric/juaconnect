@@ -1,4 +1,3 @@
-
 import {
   createContext,
   useContext,
@@ -42,9 +41,19 @@ interface AuthContextType {
 const AuthContext = createContext<AuthContextType | undefined>(undefined)
 
 const TOKEN_KEY = 'juaconnect_token'
+const USER_KEY = 'juaconnect_user'
+
+function getStoredUser(): User | null {
+  try {
+    const stored = localStorage.getItem(USER_KEY)
+    return stored ? JSON.parse(stored) as User : null
+  } catch {
+    return null
+  }
+}
 
 export function AuthProvider({ children }: { children: ReactNode }) {
-  const [user, setUser] = useState<User | null>(null)
+  const [user, setUser] = useState<User | null>(() => getStoredUser())
   const [token, setToken] = useState<string | null>(
     () => localStorage.getItem(TOKEN_KEY),
   )
@@ -56,14 +65,25 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       return
     }
 
+    let active = true
+
     apiRequest<User>('/auth/profile', { token })
-      .then(setUser)
-      .catch(() => {
-        localStorage.removeItem(TOKEN_KEY)
-        setToken(null)
-        setUser(null)
+      .then((profile) => {
+        if (!active) return
+
+        setUser(profile)
+        localStorage.setItem(USER_KEY, JSON.stringify(profile))
       })
-      .finally(() => setLoading(false))
+      .catch((error) => {
+        console.error('Profile refresh failed:', error)
+      })
+      .finally(() => {
+        if (active) setLoading(false)
+      })
+
+    return () => {
+      active = false
+    }
   }, [token])
 
   async function login(email: string, password: string) {
@@ -73,6 +93,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     })
 
     localStorage.setItem(TOKEN_KEY, response.accessToken)
+    localStorage.setItem(USER_KEY, JSON.stringify(response.user))
+
     setToken(response.accessToken)
     setUser(response.user)
   }
@@ -89,12 +111,15 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     })
 
     localStorage.setItem(TOKEN_KEY, response.accessToken)
+    localStorage.setItem(USER_KEY, JSON.stringify(response.user))
+
     setToken(response.accessToken)
     setUser(response.user)
   }
 
   function logout() {
     localStorage.removeItem(TOKEN_KEY)
+    localStorage.removeItem(USER_KEY)
     setToken(null)
     setUser(null)
   }
