@@ -1,4 +1,3 @@
-
 const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:3000'
 
 type RequestOptions = RequestInit & {
@@ -13,6 +12,7 @@ export async function apiRequest<T>(
 
   const response = await fetch(`${API_URL}${endpoint}`, {
     ...requestOptions,
+    cache: 'no-store',
     headers: {
       'Content-Type': 'application/json',
       ...(token ? { Authorization: `Bearer ${token}` } : {}),
