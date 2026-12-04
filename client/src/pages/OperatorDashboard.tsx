@@ -1,5 +1,5 @@
-
 import { useEffect, useState, type FormEvent } from 'react'
+import { useSearchParams } from 'react-router-dom'
 import { apiRequest } from '../lib/api'
 import { useAuth } from '../context/AuthContext'
 
@@ -75,9 +75,12 @@ function formatDateKey(date: Date) {
 
 export default function OperatorDashboard() {
   const { token: storedToken } = useAuth()
-const token = storedToken ?? undefined
+  const token = storedToken ?? undefined
+  const [searchParams] = useSearchParams()
 
-  const [tab, setTab] = useState<Tab>('overview')
+  const [tab, setTab] = useState<Tab>(() =>
+    searchParams.get('tab') === 'calendar' ? 'calendar' : 'overview'
+  )
   const [calendarWeek, setCalendarWeek] = useState(() => {
   const today = new Date()
   const monday = new Date(today)

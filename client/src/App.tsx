@@ -37,6 +37,8 @@ function ProtectedRoute({
 }
 
 function HomePage() {
+  const { user } = useAuth()
+
   return (
     <main className="app">
       <header className="navbar">
@@ -51,6 +53,12 @@ function HomePage() {
           <a href="/battery-loans">Battery Loans</a>
           <a href="#how-it-works">How It Works</a>
           <a href="#about">About Us</a>
+          {['ADMIN', 'OPERATOR'].includes(user?.role ?? '') && (
+  <>
+    <a href="/operator">Operator Dashboard</a>
+    <a href="/operator?tab=calendar">Weekly Capacity & Booking Calendar</a>
+  </>
+)}
         </nav>
 
         <div className="nav-actions">
@@ -251,7 +259,7 @@ function App() {
         <Route
           path="/operator"
           element={
-            <ProtectedRoute allowedRoles={['OPERATOR']}>
+            <ProtectedRoute allowedRoles={['OPERATOR', 'ADMIN']}>
               <OperatorDashboard />
             </ProtectedRoute>
           }

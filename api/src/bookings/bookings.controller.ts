@@ -51,9 +51,14 @@ cancelMyBooking(
   return this.bookingsService.cancelMyBooking(req.user.id, id);
 }
     @Get('operator-bookings')
-  findOperatorBookings(@Req() req: AuthenticatedRequest) {
-    return this.bookingsService.findOperatorBookings(req.user.id);
-    }
+@UseGuards(RolesGuard)
+@Roles('ADMIN', 'OPERATOR')
+findOperatorBookings(@Req() req: AuthenticatedRequest) {
+  return this.bookingsService.findOperatorBookings(
+    req.user.id,
+    req.user.role,
+  );
+}
 
     @Patch(':id/status')
   @UseGuards(RolesGuard)

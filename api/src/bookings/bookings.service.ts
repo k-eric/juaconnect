@@ -174,37 +174,46 @@ async findMyBookings(userId: string) {
     });
   }
 
-  async findOperatorBookings(operatorId: string) {
-    return this.prisma.booking.findMany({
-      where: {
-        equipmentBay: {
-          equipment: {
-            hub: {
-              operatorId,
+  async findOperatorBookings(userId: string, role: string) {
+  if (!['ADMIN', 'OPERATOR'].includes(role)) {
+    throw new ForbiddenException(
+      'You are not allowed to view operational bookings',
+    );
+  }
+
+  return this.prisma.booking.findMany({
+    where:
+      role === 'ADMIN'
+        ? {}
+        : {
+            equipmentBay: {
+              equipment: {
+                hub: {
+                  operatorId: userId,
+                },
+              },
             },
           },
+    include: {
+      user: {
+        select: {
+          id: true,
+          fullName: true,
+          email: true,
+          phone: true,
         },
       },
-      include: {
-        user: {
-          select: {
-            id: true,
-            fullName: true,
-            email: true,
-            phone: true,
-          },
-        },
-        equipmentBay: {
-          include: {
-            equipment: true,
-          },
+      equipmentBay: {
+        include: {
+          equipment: true,
         },
       },
-      orderBy: {
-        createdAt: 'desc',
-      },
-    });
-  }
+    },
+    orderBy: {
+      createdAt: 'desc',
+    },
+  });
+}
 
   
 
