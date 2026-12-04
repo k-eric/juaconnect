@@ -163,12 +163,14 @@ export default function BookingsPage() {
         </Link>
 
         <nav className="bookings-nav">
-          <Link to="/explore">Explore hubs</Link>
-          <Link to="/my-bookings" className="bookings-nav-active">
-            My bookings
-          </Link>
-          <span>{user?.fullName || user?.email}</span>
-        </nav>
+  <Link to="/explore">Explore hubs</Link>
+  <Link to="/my-bookings" className="bookings-nav-active">
+    My bookings
+  </Link>
+  <Link to="/saved-hubs">Saved hubs</Link>
+  <Link to="/battery-loans">Battery Loans</Link>
+  <span>{user?.fullName || user?.email}</span>
+</nav>
       </header>
 
       <section className="bookings-hero">

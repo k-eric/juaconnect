@@ -183,12 +183,14 @@ export default function ExplorePage() {
           <Link to="/">Home</Link>
 
           {user ? (
-            <Link to="/my-bookings">My bookings</Link>
+            <>
+              <Link to="/my-bookings">My bookings</Link>
+              <Link to="/saved-hubs">Saved hubs</Link>
+              <Link to="/battery-loans">Battery Loans</Link>
+            </>
           ) : (
             <Link to="/login">Sign in</Link>
           )}
-
-          {user && <Link to="/saved-hubs">Saved hubs</Link>}
         </nav>
       </header>
 
