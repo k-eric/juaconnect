@@ -1,4 +1,4 @@
-/* JuaConnect application styles will be added here. */
+/* JuaConnect application styles */
 
 .app {
   width: 100%;
@@ -44,22 +44,31 @@
 .nav-actions {
   display: flex;
   align-items: center;
-  gap: 34px;
+  gap: 18px;
 }
 
 .nav-links a,
 .login-link {
-  color: var(--muted);
-  font-size: 13px;
-  font-weight: 600;
-  transition: color 0.2s ease;
+  font-size: 12px;
+  white-space: nowrap;
 }
 
-.nav-links a:hover,
-.login-link:hover {
-  color: var(--green);
+.navbar {
+  gap: 20px;
+}
+.nav-links a,
+.login-link,
+.nav-cta {
+  white-space: nowrap;
 }
 
+.nav-links {
+  gap: 22px;
+}
+
+.nav-actions {
+  gap: 20px;
+}
 .nav-cta {
   padding: 12px 20px;
   border-radius: 9px;
@@ -326,31 +335,33 @@
   font-size: 10px;
 }
 
+/* Emblem ("J") in the bottom-right of the visual card */
 .energy-symbol {
-  width: 34px;
-  height: 34px;
+  width: 40px;
+  height: 40px;
   display: grid;
   place-items: center;
-  border-radius: 10px;
+  border-radius: 12px;
   color: var(--green);
   background: var(--green-light);
-  font-size: 17px;
+  font-size: 19px;
   font-weight: 800;
 }
 
+/* "01 Discover" label overlapping the card's left edge */
 .floating-label {
   position: absolute;
   z-index: 2;
-  left: -35px;
-  bottom: 65px;
+  left: 8px;
+  bottom: 70px;
   display: flex;
   align-items: center;
-  gap: 11px;
-  padding: 13px 17px;
+  gap: 10px;
+  padding: 11px 15px;
   border: 1px solid var(--border);
   border-radius: 12px;
   background: var(--white);
-  box-shadow: var(--shadow-sm);
+  box-shadow: var(--shadow-md);
 }
 
 .floating-icon {
@@ -553,18 +564,13 @@
   }
 }
 
+/* FIXED: all mobile rules now live inside this one media query */
 @media (max-width: 640px) {
   .navbar {
     width: calc(100% - 36px);
     min-height: 72px;
     gap: 12px;
   }
-
-  .floating-label {
-    left: 5px;
-    bottom: 15px;
-  }
-}
 
   .brand {
     font-size: 18px;
@@ -641,10 +647,10 @@
     top: 172px;
   }
 
-    .floating-label {
-    left: 0;
-    bottom: -5px;
-  }
+ .floating-label {
+  left: -10px;
+  bottom: 150px;
+}
 
   .search-section {
     padding: 60px 20px;
@@ -686,6 +692,7 @@
     width: 100%;
     margin: 0;
   }
+}
 
 
 /* ========================================
@@ -1925,6 +1932,7 @@
     grid-template-columns: 1fr;
   }
 }
+
 .hub-save-button {
   padding: 9px 13px;
   border: 1px solid var(--green);
@@ -1948,6 +1956,8 @@
   cursor: not-allowed;
   opacity: 0.6;
 }
+
+
 /* Tariff Calculator */
 .calculator-layout {
   display: grid;
@@ -2048,6 +2058,7 @@
     padding: 22px;
   }
 }
+
 
 /* Battery Loans */
 .loan-layout {
@@ -2164,7 +2175,14 @@
   .loan-layout {
     grid-template-columns: 1fr;
   }
-}.bookings-page {
+}
+
+
+/* ========================================
+   MY BOOKINGS PAGE
+======================================== */
+
+.bookings-page {
   min-height: 100vh;
   background: var(--ivory);
   color: var(--charcoal);
@@ -2439,6 +2457,7 @@
   gap: 20px;
   border-top: 1px solid var(--border);
 }
+
 .booking-card-actions {
   margin-top: 18px;
   display: flex;
@@ -2627,6 +2646,7 @@
     gap: 7px;
   }
 }
+
 
 /* JuaConnect operator dashboard */
 .operator-page {
@@ -2954,6 +2974,7 @@
   }
 }
 
+
 /* Weekly booking calendar */
 .operator-calendar {
   background: #FFFFFF;
@@ -3143,15 +3164,10 @@
   }
 }
 
-@media (max-width: 700px) {
-  .calendar-grid {
-    grid-template-columns: repeat(7, minmax(145px, 1fr));
-  }
 
-  .calendar-header {
-    align-items: flex-start;
-  }
-}
+/* ========================================
+   HOW IT WORKS
+======================================== */
 
 .how-it-works-section {
   padding: 90px max(48px, calc((100% - var(--container-width)) / 2));
@@ -3237,6 +3253,11 @@
   }
 }
 
+
+/* ========================================
+   ABOUT
+======================================== */
+
 .about-section {
   width: min(100% - 96px, var(--container-width));
   margin: 0 auto;
@@ -3312,3 +3333,237 @@
     padding: 28px;
   }
 }
+/* ===== Bigger hero + cleaner "Discover" label (desktop only) ===== */
+@media (min-width: 901px) {
+  .hero-section {
+    grid-template-columns: 1fr 1fr;
+    gap: 48px;
+    min-height: 680px;
+  }
+
+  .hero-content {
+    max-width: 640px;
+  }
+
+  .hero-content h1 {
+    max-width: 640px;
+    font-size: clamp(52px, 5.8vw, 80px);
+    letter-spacing: -4px;
+  }
+
+  .hero-content > p {
+    max-width: 520px;
+    font-size: 17px;
+  }
+
+  .primary-button,
+  .secondary-button {
+    min-height: 54px;
+    padding: 0 26px;
+    font-size: 13px;
+  }
+
+  .hero-visual {
+    min-height: 520px;
+  }
+
+  .decoration-one {
+    width: 440px;
+    height: 440px;
+  }
+
+  .decoration-two {
+    width: 100px;
+    height: 100px;
+  }
+
+  .visual-card {
+    width: min(100%, 560px);
+    min-height: 440px;
+    padding: 28px;
+  }
+
+  .solar-illustration {
+    height: 300px;
+  }
+
+  .sun {
+    top: 40px;
+    right: 80px;
+    width: 76px;
+    height: 76px;
+  }
+
+  .solar-panel {
+    width: 265px;
+    height: 140px;
+    top: 100px;
+  }
+
+  .panel-stand {
+    top: 232px;
+    width: 8px;
+    height: 42px;
+  }
+
+  .visual-card-bottom strong {
+    font-size: 15px;
+  }
+
+  .visual-card-bottom div span {
+    font-size: 11px;
+  }
+
+  .energy-symbol {
+    width: 46px;
+    height: 46px;
+    font-size: 22px;
+  }
+
+    /* "01 Discover": bottom-left of the hero, under the text column */
+  .floating-label {
+    left: calc(-100% - 48px);
+    top: auto;
+    bottom: -30px;
+    transform: none;
+    padding: 12px 16px;
+    box-shadow: var(--shadow-md);
+  }
+}
+@media (min-width: 641px) and (max-width: 900px) {
+  .floating-label {
+    left: 0;
+    bottom: -25px;
+  }
+}
+
+/* ==========================================================
+   JUACONNECT ANIMATIONS (paste at the VERY BOTTOM of App.css)
+========================================================== */
+
+:root {
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+/* ---------- Keyframes ---------- */
+
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(24px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+@keyframes scaleIn {
+  from { opacity: 0; transform: scale(0.94); }
+  to   { opacity: 1; transform: scale(1); }
+}
+
+@keyframes slideDown {
+  from { opacity: 0; transform: translateY(-14px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes floatY {
+  0%, 100% { transform: translateY(0); }
+  50%      { transform: translateY(-8px); }
+}
+
+@keyframes panelFloat {
+  0%, 100% { transform: translateX(-50%) skewY(-8deg) translateY(0); }
+  50%      { transform: translateX(-50%) skewY(-8deg) translateY(-5px); }
+}
+
+@keyframes sunPulse {
+  0%, 100% { transform: scale(1);    box-shadow: 0 0 0 0 rgba(242, 201, 76, 0.45); }
+  50%      { transform: scale(1.06); box-shadow: 0 0 0 16px rgba(242, 201, 76, 0); }
+}
+
+@keyframes dotPulse {
+  0%   { box-shadow: 0 0 0 0 rgba(90, 154, 104, 0.55); }
+  70%  { box-shadow: 0 0 0 7px rgba(90, 154, 104, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(90, 154, 104, 0); }
+}
+
+@keyframes drift {
+  0%, 100% { transform: translate(0, 0); }
+  50%      { transform: translate(-10px, 12px); }
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+/* ---------- Page entrance: home ---------- */
+
+.navbar {
+  animation: slideDown 0.6s var(--ease-out) both;
+}
+
+.hero-content .eyebrow {
+  animation: fadeUp 0.7s var(--ease-out) 0.10s both;
+}
+
+.hero-content h1 {
+  animation: fadeUp 0.8s var(--ease-out) 0.20s both;
+}
+
+.hero-content > p {
+  animation: fadeUp 0.8s var(--ease-out) 0.32s both;
+}
+
+.hero-actions {
+  animation: fadeUp 0.8s var(--ease-out) 0.44s both;
+}
+
+.hero-note {
+  animation: fadeUp 0.8s var(--ease-out) 0.54s both;
+}
+
+.visual-card {
+  animation: scaleIn 0.9s var(--ease-out) 0.30s both,
+             floatY 6s ease-in-out 1.4s infinite;
+}
+
+.floating-label {
+  animation: fadeIn 0.8s ease 0.9s both;
+}
+
+.visual-decoration.decoration-one {
+  animation: drift 9s ease-in-out infinite;
+}
+
+.visual-decoration.decoration-two {
+  animation: drift 7s ease-in-out 1s infinite reverse;
+}
+
+.sun {
+  animation: sunPulse 3.2s ease-in-out infinite;
+}
+
+.solar-panel {
+  animation: panelFloat 5s ease-in-out infinite;
+}
+
+.note-dot,
+.availability span {
+  animation: dotPulse 2s ease-out infinite;
+}
+
+/* ---------- Page entrance: other pages ---------- */
+
+.search-heading,
+.search-panel,
+.how-heading,
+.about-content,
+.about-highlight,
+.intro-section > * {
+  animation: fadeUp 0.8s var(--ease-out) both;
+}
+
+.search-panel    { animation-delay: 0.12s; }
+.about-highlight { animation-delay:

@@ -48,18 +48,18 @@ function HomePage() {
         </a>
 
         <nav className="nav-links">
-          <a href="/explore">Explore Hubs</a>
-          <a href="/calculator">Tariff Calculator</a>
-          <a href="/battery-loans">Battery Loans</a>
-          <a href="#how-it-works">How It Works</a>
-          <a href="#about">About Us</a>
-          {['ADMIN', 'OPERATOR'].includes(user?.role ?? '') && (
-  <>
-    <a href="/operator">Operator Dashboard</a>
-    <a href="/operator?tab=calendar">Weekly Capacity & Booking Calendar</a>
-  </>
-)}
-        </nav>
+  <a href="/explore">Explore Hubs</a>
+  <a href="/calculator">Tariff Calculator</a>
+  <a href="/battery-loans">Battery Loans</a>
+  <a href="/#how-it-works">How It Works</a>
+  <a href="/#about">About Us</a>
+  {['ADMIN', 'OPERATOR'].includes(user?.role ?? '') && (
+    <>
+      <a href="/operator">Dashboard</a>
+      <a href="/operator?tab=calendar">Calendar</a>
+    </>
+  )}
+</nav>
 
         <div className="nav-actions">
           <a href="/login" className="login-link">Log in</a>
